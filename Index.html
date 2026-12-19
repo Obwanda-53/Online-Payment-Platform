@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="theme-color" content="#f5f7f2">
+	<title>Haven | Resident payments</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+	<style>
+		:root {
+			color-scheme: light;
+			--ink: #1d2922;
+			--muted: #78827a;
+			--line: #e6eae3;
+			--paper: #ffffff;
+			--canvas: #f5f7f2;
+			--green: #27724c;
+			--green-dark: #1d5e3d;
+			--green-pale: #e9f4e9;
+			--lime: #d3ef9b;
+			--coral: #e88970;
+			--shadow: 0 16px 42px rgba(34, 54, 39, .07);
+			font-family: "DM Sans", sans-serif;
+			font-synthesis: none;
+			text-rendering: optimizeLegibility;
+		}
+		* { box-sizing: border-box; }
+		body { margin: 0; background: var(--canvas); color: var(--ink); min-width: 320px; }
+		button, input { font: inherit; }
+		button, a { -webkit-tap-highlight-color: transparent; }
+		button { color: inherit; }
+		.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; max-width: 1600px; margin: auto; }
+		.sidebar { display: flex; flex-direction: column; padding: 28px 18px 22px; background: #fff; border-right: 1px solid var(--line); }
+		.brand { display: flex; align-items: center; gap: 11px; padding: 0 11px; color: var(--ink); text-decoration: none; }
+		.brand-mark { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--green); color: white; }
+		.brand-name { font: 800 20px/1 "Manrope", sans-serif; letter-spacing: 0; }
+		.property-switch { display: flex; align-items: center; gap: 11px; width: 100%; margin: 38px 0 29px; padding: 11px; text-align: left; background: #f7f8f5; border: 1px solid var(--line); border-radius: 9px; cursor: pointer; }
+		.property-thumb { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 8px; background: var(--lime); color: #355a37; }
+		.property-copy { min-width: 0; flex: 1; }
+		.property-copy strong, .property-copy span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+		.property-copy strong { font-size: 12px; }
+		.property-copy span { margin-top: 3px; color: var(--muted); font-size: 11px; }
+		.side-label { margin: 0 12px 10px; color: #9aa39b; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+		.nav { display: grid; gap: 4px; }
+		.nav a { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border-radius: 7px; color: #707b72; text-decoration: none; font-size: 13px; font-weight: 600; }
+		.nav a:hover { background: #f6f8f4; color: var(--ink); }
+		.nav a.active { color: var(--green-dark); background: var(--green-pale); }
+		.nav svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+		.side-spacer { flex: 1; min-height: 30px; }
+		.help-box { margin: 14px 5px 20px; padding: 15px; background: #f5f7f2; border-radius: 8px; }
+		.help-box strong { display: block; font-size: 12px; }
+		.help-box p { margin: 6px 0 10px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+		.help-box a { color: var(--green); font-size: 11px; font-weight: 700; text-decoration: none; }
+		.user-chip { display: flex; align-items: center; gap: 10px; padding: 14px 8px 0; border-top: 1px solid var(--line); }
+		.avatar { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #fff; background: #728c6b; font-size: 11px; font-weight: 700; }
+		.user-name { font-size: 12px; font-weight: 700; }
+		.user-email { margin-top: 3px; color: var(--muted); font-size: 10px; }
+		.main { min-width: 0; padding: 0 44px 48px; }
+		.topbar { display: flex; justify-content: flex-end; align-items: center; min-height: 76px; gap: 16px; border-bottom: 1px solid var(--line); }
+		.mode-tag { display: inline-flex; align-items: center; gap: 7px; padding: 8px 11px; border: 1px solid #e8dfc7; border-radius: 999px; background: #fffaf0; color: #806633; font-size: 10px; font-weight: 700; }
+		.mode-dot { width: 7px; height: 7px; border-radius: 50%; background: #d3a847; }
+		.top-date { color: var(--muted); font-size: 12px; }
+		.content { width: min(100%, 1120px); margin: 0 auto; }
+		.greeting { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 32px 0 25px; }
+		.eyebrow { margin: 0 0 8px; color: var(--green); font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+		h1, h2, p { margin-top: 0; }
+		h1 { margin-bottom: 7px; font: 700 27px/1.2 "Manrope", sans-serif; letter-spacing: 0; }
+		.greeting p:last-child { margin-bottom: 0; color: var(--muted); font-size: 13px; }
+		.date-pill { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; background: #fff; border: 1px solid var(--line); border-radius: 7px; color: #657067; font-size: 11px; white-space: nowrap; }
+		.date-pill svg { width: 15px; height: 15px; stroke: var(--green); fill: none; stroke-width: 1.8; }
+		.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .85fr); gap: 19px; align-items: start; }
+		.left-column, .right-column { display: grid; gap: 19px; min-width: 0; }
+		.balance-card { position: relative; overflow: hidden; min-height: 236px; padding: 25px 27px; border-radius: 9px; background: var(--green); color: #fff; box-shadow: var(--shadow); }
+		.balance-card::after { position: absolute; right: -38px; top: -76px; width: 230px; height: 230px; content: ""; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; box-shadow: 0 0 0 24px rgba(255,255,255,.035), 0 0 0 49px rgba(255,255,255,.025); pointer-events: none; }
+		.balance-top { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; }
+		.balance-label { color: rgba(255,255,255,.78); font-size: 12px; }
+		.due-status { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; color: #f1f8d7; font-size: 10px; }
+		.due-status::before { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); content: ""; }
+		.balance-amount { position: relative; z-index: 1; margin: 19px 0 5px; font: 700 37px/1 "Manrope", sans-serif; letter-spacing: 0; }
+		.balance-note { position: relative; z-index: 1; color: rgba(255,255,255,.75); font-size: 11px; }
+		.balance-bottom { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-end; margin-top: 25px; padding-top: 15px; border-top: 1px solid rgba(255,255,255,.22); }
+		.balance-bottom span { display: block; color: rgba(255,255,255,.7); font-size: 10px; }
+		.balance-bottom strong { display: block; margin-top: 4px; color: #fff; font-size: 12px; }
+		.balance-bottom button { min-height: 38px; padding: 0 15px; border: 0; border-radius: 6px; background: var(--lime); color: #284a2f; font-size: 11px; font-weight: 700; cursor: pointer; transition: background .15s, transform .15s; }
+		.balance-bottom button:hover { transform: translateY(-1px); background: #e0f5b4; }
+		.panel { padding: 21px 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+		.panel-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 17px; }
+		.panel-heading h2 { margin: 0; font: 700 14px/1.2 "Manrope", sans-serif; letter-spacing: 0; }
+		.text-link { padding: 0; border: 0; background: none; color: var(--green); font-size: 11px; font-weight: 700; text-decoration: none; cursor: pointer; }
+		.payment-form { display: grid; gap: 15px; }
+		.field-label { display: block; margin-bottom: 7px; color: #667168; font-size: 10px; font-weight: 700; }
+		.amount-wrap { display: flex; align-items: center; min-height: 43px; padding: 0 12px; border: 1px solid #dfe5dc; border-radius: 6px; background: #fff; }
+		.amount-wrap:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px rgba(39,114,76,.1); }
+		.currency { color: #778177; font-size: 14px; }
+		.amount-input { width: 100%; min-width: 0; padding: 10px 7px; border: 0; outline: 0; color: var(--ink); font-size: 15px; font-weight: 700; }
+		.amount-input::-webkit-inner-spin-button { appearance: none; }
+		.amount-hint { margin: 5px 0 0; color: #929b93; font-size: 10px; }
+		.method-list { display: grid; gap: 8px; }
+		.method-option { display: flex; align-items: center; gap: 10px; min-height: 51px; padding: 9px 11px; border: 1px solid #e5e9e3; border-radius: 6px; cursor: pointer; transition: border-color .15s, background .15s; }
+		.method-option:has(input:checked) { border-color: #69a47b; background: #f7fbf6; }
+		.method-option input { width: 15px; height: 15px; margin: 0; accent-color: var(--green); }
+		.method-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; background: var(--green-pale); color: var(--green); }
+		.method-icon svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+		.method-name { flex: 1; font-size: 11px; font-weight: 700; }
+		.method-detail { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; font-weight: 400; }
+		.method-fee { color: #78827a; font-size: 9px; }
+		.autopay-row { display: flex; align-items: center; gap: 9px; color: #606b62; font-size: 10px; line-height: 1.4; }
+		.autopay-row input { width: 15px; height: 15px; margin: 0; accent-color: var(--green); }
+		.submit-button { display: flex; justify-content: center; align-items: center; gap: 8px; width: 100%; min-height: 44px; border: 0; border-radius: 6px; background: var(--green); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s; }
+		.submit-button:hover { background: var(--green-dark); }
+		.submit-button svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+		.secure-note { margin: -5px 0 0; text-align: center; color: #929b93; font-size: 9px; }
+		.history-list { display: grid; }
+		.history-item { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-top: 1px solid #eef0ec; }
+		.history-item:first-child { padding-top: 0; border-top: 0; }
+		.history-symbol { display: grid; place-items: center; flex: 0 0 33px; width: 33px; height: 33px; border-radius: 8px; background: #eff5eb; color: var(--green); }
+		.history-symbol svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+		.history-info { flex: 1; min-width: 0; }
+		.history-info strong, .history-info span { display: block; }
+		.history-info strong { overflow: hidden; color: #354139; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+		.history-info span { margin-top: 4px; color: #8b948c; font-size: 9px; }
+		.history-amount { text-align: right; white-space: nowrap; }
+		.history-amount strong { display: block; font-size: 11px; }
+		.history-amount span { display: inline-block; margin-top: 4px; color: var(--green); font-size: 9px; }
+		.empty-history { padding: 14px 0 5px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+		.lease-panel { display: flex; align-items: center; gap: 13px; }
+		.lease-icon { display: grid; place-items: center; flex: 0 0 38px; height: 38px; border-radius: 8px; background: #fff2e9; color: #a45e40; }
+		.lease-icon svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.7; }
+		.lease-info { min-width: 0; flex: 1; }
+		.lease-info strong { display: block; font-size: 11px; }
+		.lease-info span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+		.lease-info button { margin-top: 7px; padding: 0; border: 0; background: none; color: var(--green); font-size: 10px; font-weight: 700; cursor: pointer; }
+		.notice { margin-top: 19px; padding: 11px 13px; border-left: 3px solid #d9b866; background: #fffaf0; color: #796841; font-size: 10px; line-height: 1.5; }
+		.toast { position: fixed; right: 22px; bottom: 22px; z-index: 5; max-width: min(370px, calc(100vw - 32px)); padding: 13px 16px; border: 1px solid #cfe0cf; border-radius: 7px; background: #fff; box-shadow: var(--shadow); color: #315940; font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; }
+		.toast.show { opacity: 1; transform: translateY(0); }
+		[hidden] { display: none !important; }
+		.auth-view { display: grid; min-height: 100vh; place-items: center; padding: 24px; }
+		.auth-card { width: min(100%, 430px); padding: 32px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+		.auth-brand { margin-bottom: 36px; padding: 0; }
+		.auth-brand svg { width: 21px; height: 21px; }
+		.auth-card h1 { margin: 4px 0 8px; font: 700 25px/1.2 "Manrope", sans-serif; }
+		.auth-description, .auth-footnote { color: var(--muted); font-size: 12px; line-height: 1.6; }
+		.auth-card form { gap: 9px; margin-top: 23px; }
+		.auth-input { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+		.auth-card .submit-button { margin-top: 9px; }
+		.auth-switch { margin: 19px 0 0; color: var(--muted); font-size: 11px; }
+		.auth-switch button { padding: 0; border: 0; background: none; color: var(--green); font-size: inherit; font-weight: 700; cursor: pointer; }
+		.auth-footnote { margin: 20px 0 0; font-size: 10px; }
+		.auth-error { padding: 10px; border-radius: 6px; background: #fff2ef; color: #9a3e2e; font-size: 11px; line-height: 1.5; }
+		.modal-backdrop { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; padding: 18px; background: rgba(25, 38, 29, .45); }
+		.modal-backdrop.open { display: grid; }
+		.modal { width: min(100%, 430px); padding: 25px; border-radius: 9px; background: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.2); animation: arrive .18s ease-out; }
+		@keyframes arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+		.modal-mark { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 17px; border-radius: 12px; background: #fff1df; color: #986a32; }
+		.modal-mark svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+		.modal h2 { margin-bottom: 7px; font: 700 18px "Manrope", sans-serif; }
+		.modal p { color: #68736a; font-size: 12px; line-height: 1.6; }
+		.receipt-row { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); color: #778177; font-size: 11px; }
+		.receipt-row strong { color: var(--ink); text-align: right; }
+		.modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 18px; }
+		.modal-actions button { min-height: 41px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
+		.cancel-button { border: 1px solid var(--line); background: #fff; }
+		.confirm-button { border: 0; background: var(--green); color: #fff; }
+		.modal .modal-disclaimer { margin: 15px 0 0; color: #8b7651; font-size: 10px; }
+		.mobile-brand { display: none; }
+		@media (max-width: 980px) {
+			.main { padding-right: 25px; padding-left: 25px; }
+			.shell { grid-template-columns: 220px minmax(0,1fr); }
+			.dashboard-grid { grid-template-columns: minmax(0, 1fr); }
+			.right-column { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+			.right-column .panel:first-child { grid-row: span 2; }
+			.right-column .panel:last-child { grid-column: 2; }
+		}
+		@media (max-width: 680px) {
+			.shell { display: block; padding-bottom: 68px; }
+			.sidebar { position: fixed; z-index: 4; right: 0; bottom: 0; left: 0; display: block; height: 62px; padding: 0 8px; border-top: 1px solid var(--line); border-right: 0; box-shadow: 0 -7px 22px rgba(28,47,33,.04); }
+			.sidebar .brand, .property-switch, .side-label, .side-spacer, .help-box, .user-chip { display: none; }
+			.nav { height: 100%; grid-template-columns: repeat(4, 1fr); align-items: center; gap: 2px; }
+			.nav a { flex-direction: column; justify-content: center; gap: 4px; min-height: 54px; padding: 3px 2px; border-radius: 6px; font-size: 9px; }
+			.nav svg { width: 18px; height: 18px; }
+			.main { padding: 0 16px 28px; }
+			.topbar { justify-content: space-between; min-height: 56px; }
+			.mobile-brand { display: flex; align-items: center; gap: 8px; font: 800 16px "Manrope", sans-serif; }
+			.mobile-brand .brand-mark { width: 29px; height: 29px; border-radius: 9px; }
+			.mobile-brand svg { width: 17px; height: 17px; }
+			.top-date { display: none; }
+			.mode-tag { padding: 7px 9px; font-size: 9px; }
+			.greeting { align-items: flex-start; flex-direction: column; gap: 12px; padding: 25px 0 19px; }
+			h1 { font-size: 24px; }
+			.date-pill { font-size: 10px; }
+			.balance-card { min-height: 218px; padding: 21px; }
+			.balance-amount { font-size: 34px; }
+			.dashboard-grid, .left-column, .right-column { gap: 14px; }
+			.right-column { grid-template-columns: 1fr; }
+			.right-column .panel:first-child { grid-row: auto; }
+			.right-column .panel:last-child { grid-column: auto; }
+			.panel { padding: 19px; }
+			.auth-card { padding: 25px; }
+		}
+		@media (prefers-reduced-motion: reduce) {
+			*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+		}
+	</style>
+</head>
+<body>
+	<section class="auth-view" id="authView" aria-labelledby="authHeading">
+		<div class="auth-card">
+			<a class="brand auth-brand" href="#" aria-label="Haven home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/><path d="M8 11h8"/></svg></span><span class="brand-name">haven</span></a>
+			<p class="eyebrow">Resident account</p>
+			<h1 id="authHeading">Sign in to your account</h1>
+			<p class="auth-description">Manage your home and make rent payments securely.</p>
+			<form id="authForm" class="payment-form">
+				<label class="field-label" for="authEmail">Email address</label>
+				<input class="amount-input auth-input" id="authEmail" type="email" autocomplete="email" required>
+				<label class="field-label" for="authPassword">Password</label>
+				<input class="amount-input auth-input" id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+				<label class="field-label" for="authName" id="authNameLabel" hidden>Full name</label>
+				<input class="amount-input auth-input" id="authName" type="text" autocomplete="name" hidden>
+				<button class="submit-button" id="authSubmit" type="submit">Sign in</button>
+			</form>
+			<p class="auth-error" id="authError" role="alert" hidden></p>
+			<p class="auth-switch"><span id="authSwitchText">New to Haven?</span> <button type="button" id="authSwitch">Create an account</button></p>
+			<p class="auth-footnote">Your account is managed securely. Payment prompts are sent only after you sign in.</p>
+		</div>
+	</section>
+	<div class="shell" id="residentDashboard" hidden>
+		<aside class="sidebar" aria-label="Main navigation">
+			<a class="brand" href="#overview" aria-label="Haven home">
+				<span class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/><path d="M8 11h8"/></svg></span>
+				<span class="brand-name">haven</span>
+			</a>
+			<button class="property-switch" type="button" aria-label="Current property">
+				<span class="property-thumb"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V5l8-2 8 2v15M2 20h20M8 8h1m6 0h1M8 12h1m6 0h1M10 20v-4h4v4"/></svg></span>
+				<span class="property-copy"><strong id="propertyName">Your property</strong><span id="propertyUnit">Your unit</span></span>
+				<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="#849087" stroke-width="1.5" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+			</button>
+			<p class="side-label">Resident portal</p>
+			<nav class="nav">
+				<a class="active" href="#overview" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Overview</a>
+				<a href="#payment"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/></svg>Payments</a>
+				<a href="#history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></svg>History</a>
+				<a href="#lease"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8m-8 4h8"/></svg>Account</a>
+			</nav>
+			<div class="side-spacer"></div>
+			<div class="help-box"><strong>Need a hand?</strong><p>Our resident team is happy to help with your account.</p><span>Contact your property manager</span></div>
+			<div class="user-chip"><span class="avatar" id="residentAvatar">R</span><span><span class="user-name">Resident</span><span class="user-email">Resident account</span></span></div>
+		</aside>
+
+		<main class="main" id="overview">
+			<header class="topbar">
+				<div class="mobile-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></span>haven</div>
+				<span class="top-date" id="todayLabel"></span>
+				<span class="mode-tag"><span class="mode-dot"></span>Secure account</span>
+			</header>
+			<div class="content">
+				<section class="greeting" aria-labelledby="pageTitle">
+					<div><p class="eyebrow">Resident account</p><h1 id="pageTitle">Welcome</h1><p>Your home, your account, all in one place.</p></div>
+					<span class="date-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg>Secure resident account</span>
+				</section>
+
+				<div class="dashboard-grid">
+					<div class="left-column">
+						<section class="balance-card" aria-label="Rent balance">
+							<div class="balance-top"><span class="balance-label">Current balance</span><span class="due-status" id="dueStatus">Due soon</span></div>
+							<p class="balance-amount" id="balanceAmount">Ksh 0</p>
+							<span class="balance-note" id="balanceNote">Your rent balance</span>
+							<div class="balance-bottom"><div><span>Payment method</span><strong>M-Pesa</strong></div><button type="button" id="payFromBalance">Pay rent</button></div>
+						</section>
+
+						<section class="panel" id="payment" aria-labelledby="paymentHeading">
+							<div class="panel-heading"><h2 id="paymentHeading">Pay with M-Pesa</h2><span class="text-link">STK Push</span></div>
+							<form class="payment-form" id="paymentForm">
+								<div>
+									<label class="field-label" for="paymentAmount">Amount (Ksh)</label>
+									<div class="amount-wrap"><span class="currency">Ksh</span><input class="amount-input" id="paymentAmount" name="amount" type="number" min="1" max="0" step="1" value="" inputmode="numeric" required aria-describedby="amountHint"></div>
+										<p class="amount-hint" id="amountHint">You can make a partial payment. Maximum due: <span id="maxDue">Ksh 0</span></p>
+								</div>
+									<div>
+										<label class="field-label" for="phoneNumber">M-Pesa phone number</label>
+										<div class="amount-wrap"><span class="currency">KE</span><input class="amount-input" id="phoneNumber" name="phone" type="tel" placeholder="0712 345 678" autocomplete="tel" inputmode="tel" required aria-describedby="phoneHint"></div>
+										<p class="amount-hint" id="phoneHint">Enter a Kenyan number such as 0712 345 678 or +254 712 345 678.</p>
+									</div>
+									<div class="method-option" aria-label="Payment method: M-Pesa">
+										<span class="method-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v11H4zM8 10h8m-8 3h5"/></svg></span>
+										<span class="method-name">M-Pesa STK Push<span class="method-detail">A payment prompt appears on your phone</span></span>
+										<span class="method-fee">Mobile</span>
+									</div>
+									<button class="submit-button" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>Initiate M-Pesa payment</button>
+									<p class="secure-note">An M-Pesa prompt will be sent to your phone. Approve it on your device to pay.</p>
+							</form>
+						</section>
+					</div>
+
+					<div class="right-column">
+						<section class="panel" id="history" aria-labelledby="historyHeading">
+							<div class="panel-heading"><h2 id="historyHeading">Recent activity</h2><button class="text-link" type="button" id="viewHistory">View all</button></div>
+							<div class="history-list" id="historyList">
+								<p class="empty-history" id="emptyHistory">Your payment activity will appear here.</p>
+							</div>
+						</section>
+
+						<section class="panel" id="lease" aria-labelledby="leaseHeading">
+							<div class="panel-heading"><h2 id="leaseHeading">Your account</h2></div>
+							<div class="lease-panel"><span class="lease-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v5h5M8 13h8m-8 4h6"/></svg></span><div class="lease-info"><strong>Resident account</strong><span id="residentUnit">Your home details</span><button type="button" id="signOutButton">Sign out</button></div></div>
+						</section>
+					</div>
+				</div>
+				<div class="notice" role="note">Payment prompts are initiated securely and recorded after M-Pesa confirms the transaction. Never share your M-Pesa PIN.</div>
+			</div>
+		</main>
+	</div>
+
+	<div class="toast" id="toast" role="status" aria-live="polite"></div>
+	<script>
+		window.havenSigningUp = false;
+		const authForm = document.getElementById("authForm");
+		const authSwitch = document.getElementById("authSwitch");
+		authSwitch.addEventListener("click", () => {
+			window.havenSigningUp = !window.havenSigningUp;
+			const signingUp = window.havenSigningUp;
+			document.getElementById("authName").hidden = !signingUp;
+			document.getElementById("authNameLabel").hidden = !signingUp;
+			document.getElementById("authName").required = signingUp;
+			document.getElementById("authPassword").autocomplete = signingUp ? "new-password" : "current-password";
+			document.getElementById("authHeading").textContent = signingUp ? "Create your account" : "Sign in to your account";
+			document.getElementById("authSubmit").textContent = signingUp ? "Create account" : "Sign in";
+			document.getElementById("authSwitchText").textContent = signingUp ? "Already have an account?" : "New to Haven?";
+			authSwitch.textContent = signingUp ? "Sign in" : "Create an account";
+			document.getElementById("authError").hidden = true;
+			document.dispatchEvent(new CustomEvent("haven:auth-mode-change", { detail: { signingUp } }));
+		});
+		authForm.addEventListener("submit", (event) => {
+			if (window.havenAppReady) return;
+			event.preventDefault();
+			const error = document.getElementById("authError");
+			error.textContent = "Account access needs the running Haven app. Open the deployed site or start the project with Vercel; opening this HTML file directly cannot connect to Supabase.";
+			error.hidden = false;
+		}, true);
+	</script>
+	<script type="module" src="./src/app.js"></script>
+</body>
+</html>
