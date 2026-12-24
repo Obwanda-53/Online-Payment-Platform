@@ -7,9 +7,18 @@ const authError = document.getElementById("authError");
 const authName = document.getElementById("authName");
 const authNameLabel = document.getElementById("authNameLabel");
 const authHeading = document.getElementById("authHeading");
+const authDescription = document.getElementById("authDescription");
+const authAudience = document.getElementById("authAudience");
 const authSubmit = document.getElementById("authSubmit");
 const authSwitch = document.getElementById("authSwitch");
 const authSwitchText = document.getElementById("authSwitchText");
+const residentAuthSwitch = document.getElementById("residentAuthSwitch");
+const residentModeButton = document.getElementById("residentModeButton");
+const adminModeButton = document.getElementById("adminModeButton");
+const adminProvisioningNote = document.getElementById("adminProvisioningNote");
+const adminView = document.getElementById("adminView");
+const adminWelcome = document.getElementById("adminWelcome");
+const adminSignOutButton = document.getElementById("adminSignOutButton");
 const paymentForm = document.getElementById("paymentForm");
 const amountInput = document.getElementById("paymentAmount");
 const phoneInput = document.getElementById("phoneNumber");
@@ -19,6 +28,7 @@ const formatMoney = (amount) => `Ksh ${numberFormat.format(amount)}`;
 
 let supabase;
 let signingUp = window.havenSigningUp ?? false;
+let adminMode = false;
 let toastTimer;
 
 const showError = (element, message) => {
@@ -33,6 +43,54 @@ const showToast = (message) => {
 	window.clearTimeout(toastTimer);
 	toastTimer = window.setTimeout(() => toast.classList.remove("show"), 4200);
 };
+
+const updateAuthUi = () => {
+	const isAdminMode = adminMode;
+	residentModeButton.setAttribute("aria-selected", String(!isAdminMode));
+	adminModeButton.setAttribute("aria-selected", String(isAdminMode));
+	authAudience.textContent = isAdminMode ? "Administrator access" : "Resident portal";
+	authHeading.textContent = isAdminMode
+		? "Administrator sign in"
+		: signingUp ? "Create your resident account" : "Sign in to your account";
+	authDescription.textContent = isAdminMode
+		? "Sign in with an administrator account provisioned by your Haven owner."
+		: "Manage your home and make rent payments securely.";
+	authSubmit.textContent = isAdminMode ? "Sign in to admin portal" : signingUp ? "Create account" : "Sign in";
+	residentAuthSwitch.hidden = isAdminMode;
+	adminProvisioningNote.hidden = !isAdminMode;
+	authName.hidden = !signingUp || isAdminMode;
+	authNameLabel.hidden = !signingUp || isAdminMode;
+	authName.required = signingUp && !isAdminMode;
+	document.getElementById("authPassword").autocomplete = signingUp && !isAdminMode ? "new-password" : "current-password";
+	if (!isAdminMode) {
+		authSwitchText.textContent = signingUp ? "Already have an account?" : "New to Haven?";
+		authSwitch.textContent = signingUp ? "Sign in" : "Create an account";
+	}
+	authError.hidden = true;
+};
+
+authSwitch.addEventListener("click", () => {
+	if (adminMode) return;
+	signingUp = !signingUp;
+	window.havenSigningUp = signingUp;
+	updateAuthUi();
+});
+
+residentModeButton.addEventListener("click", () => {
+	adminMode = false;
+	signingUp = false;
+	window.havenSigningUp = false;
+	updateAuthUi();
+});
+
+adminModeButton.addEventListener("click", () => {
+	adminMode = true;
+	signingUp = false;
+	window.havenSigningUp = false;
+	updateAuthUi();
+});
+
+updateAuthUi();
 
 const normalizeKenyanPhone = (value) => {
 	let digits = value.replace(/\D/g, "");
@@ -123,8 +181,26 @@ const loadDashboard = async (user) => {
 };
 
 const enterDashboard = async (user) => {
+	if (user.app_metadata?.role === "admin") {
+		adminMode = true;
+		updateAuthUi();
+		authView.hidden = true;
+		dashboard.hidden = true;
+		adminView.hidden = false;
+		adminWelcome.textContent = `Signed in as ${user.email || "Haven administrator"}.`;
+		return;
+	}
+	if (adminMode) {
+		authView.hidden = false;
+		dashboard.hidden = true;
+		adminView.hidden = true;
+		showError(authError, "This account is not provisioned for administrator access. Ask your Haven owner to approve it.");
+		void supabase.auth.signOut();
+		return;
+	}
 	authView.hidden = true;
 	dashboard.hidden = false;
+	adminView.hidden = true;
 	authError.hidden = true;
 	try {
 		await loadDashboard(user);
@@ -138,11 +214,6 @@ const enterDashboard = async (user) => {
 document.getElementById("todayLabel").textContent =
 	new Intl.DateTimeFormat("en-KE", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date());
 
-document.addEventListener("haven:auth-mode-change", (event) => {
-	signingUp = event.detail.signingUp;
-	authError.hidden = true;
-});
-
 authForm.addEventListener("submit", async (event) => {
 	event.preventDefault();
 	if (!supabase) {
@@ -154,7 +225,7 @@ authForm.addEventListener("submit", async (event) => {
 	try {
 		const email = document.getElementById("authEmail").value.trim();
 		const password = document.getElementById("authPassword").value;
-		const result = signingUp
+		const result = signingUp && !adminMode
 			? await supabase.auth.signUp({
 				email,
 				password,
@@ -231,7 +302,19 @@ document.getElementById("signOutButton").addEventListener("click", async () => {
 		return;
 	}
 	dashboard.hidden = true;
+	adminView.hidden = true;
 	authView.hidden = false;
+});
+adminSignOutButton.addEventListener("click", async () => {
+	const { error } = await supabase.auth.signOut();
+	if (error) {
+		showToast(`Could not sign out: ${error.message}`);
+		return;
+	}
+	adminView.hidden = true;
+	authView.hidden = false;
+	adminMode = true;
+	updateAuthUi();
 });
 document.getElementById("viewHistory").addEventListener("click", async () => {
 	const { data: { user } } = await supabase.auth.getUser();
@@ -245,6 +328,60 @@ document.querySelectorAll(".nav a").forEach((link) => {
 	});
 });
 
+const chatPanel = document.getElementById("chatPanel");
+const chatLauncher = document.getElementById("chatLauncher");
+const chatMessages = document.getElementById("chatMessages");
+const chatInput = document.getElementById("chatInput");
+
+const appendChatMessage = (message, sender) => {
+	const bubble = document.createElement("p");
+	bubble.className = `chat-message${sender === "user" ? " user" : ""}`;
+	bubble.textContent = message;
+	chatMessages.append(bubble);
+	chatMessages.scrollTop = chatMessages.scrollHeight;
+};
+
+const getChatReply = (question) => {
+	const text = question.toLowerCase();
+	if (/admin|administrator|manager/.test(text)) {
+		return "Administrator access is provisioned by the Haven owner. Choose Administrator on the sign-in page and use an approved admin account.";
+	}
+	if (/balance|rent|due|amount/.test(text)) {
+		return "Your current balance appears after you sign in. If your property or balance is missing, ask your property manager to update your resident profile.";
+	}
+	if (/pay|mpesa|m-pesa|prompt|destination|where.*go/.test(text)) {
+		return "Enter the resident's own M-Pesa phone number to receive the STK prompt. Approved funds go to the property's configured Paybill or Till. Never share your PIN.";
+	}
+	if (/receipt|history|transaction|status/.test(text)) {
+		return "Confirmed payments appear in Recent activity with their M-Pesa receipt number. A payment is recorded only after the provider confirms it.";
+	}
+	if (/sign.?up|account|email|password/.test(text)) {
+		return "Residents can create an account from the Resident tab. Admin accounts are created separately by the Haven owner.";
+	}
+	return "I can help with rent balances, M-Pesa payments, payment history, and admin access. For property-specific questions, contact your property manager.";
+};
+
+chatLauncher.addEventListener("click", () => {
+	chatPanel.hidden = !chatPanel.hidden;
+	chatLauncher.setAttribute("aria-expanded", String(!chatPanel.hidden));
+	if (!chatPanel.hidden) chatInput.focus();
+});
+
+document.getElementById("chatClose").addEventListener("click", () => {
+	chatPanel.hidden = true;
+	chatLauncher.setAttribute("aria-expanded", "false");
+	chatLauncher.focus();
+});
+
+document.getElementById("chatForm").addEventListener("submit", (event) => {
+	event.preventDefault();
+	const question = chatInput.value.trim();
+	if (!question) return;
+	appendChatMessage(question, "user");
+	chatInput.value = "";
+	window.setTimeout(() => appendChatMessage(getChatReply(question), "assistant"), 180);
+});
+
 async function initializeSupabase() {
 	const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 	const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -255,6 +392,7 @@ async function initializeSupabase() {
 				if (session?.user) void enterDashboard(session.user);
 				else {
 					dashboard.hidden = true;
+					adminView.hidden = true;
 					authView.hidden = false;
 				}
 			}, 0);
@@ -265,6 +403,7 @@ async function initializeSupabase() {
 	} else {
 		authView.hidden = false;
 		dashboard.hidden = true;
+		adminView.hidden = true;
 	}
 
 	window.havenAppReady = true;

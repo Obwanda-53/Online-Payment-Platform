@@ -136,19 +136,62 @@
 		.toast { position: fixed; right: 22px; bottom: 22px; z-index: 5; max-width: min(370px, calc(100vw - 32px)); padding: 13px 16px; border: 1px solid #cfe0cf; border-radius: 7px; background: #fff; box-shadow: var(--shadow); color: #315940; font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; }
 		.toast.show { opacity: 1; transform: translateY(0); }
 		[hidden] { display: none !important; }
-		.auth-view { display: grid; min-height: 100vh; place-items: center; padding: 24px; }
-		.auth-card { width: min(100%, 430px); padding: 32px; border: 1px solid var(--line); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
-		.auth-brand { margin-bottom: 36px; padding: 0; }
-		.auth-brand svg { width: 21px; height: 21px; }
-		.auth-card h1 { margin: 4px 0 8px; font: 700 25px/1.2 "Manrope", sans-serif; }
+		.auth-view, .admin-view { display: grid; min-height: 100vh; place-items: center; padding: 30px; background: radial-gradient(ellipse at 12% 8%, rgba(211,239,155,.22), transparent 33%), var(--canvas); }
+		.auth-layout { display: grid; width: min(100%, 1180px); min-height: min(740px, calc(100vh - 60px)); grid-template-columns: minmax(0, 1.08fr) minmax(390px, .82fr); overflow: hidden; border: 1px solid rgba(230,234,227,.9); border-radius: 12px; background: #fff; box-shadow: var(--shadow); }
+		.auth-story { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 650px; padding: 32px; overflow: hidden; background: #244b38; color: #fff; }
+		.auth-story::after { position: absolute; z-index: -1; inset: 0; content: ""; background: linear-gradient(180deg, rgba(15,35,25,.28) 0%, rgba(15,35,25,.08) 30%, rgba(15,35,25,.88) 100%); }
+		.auth-photo { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+		.auth-story .brand { color: #fff; }
+		.auth-story-copy { max-width: 520px; margin-top: auto; padding: 78px 0 42px; }
+		.auth-story-kicker { margin: 0 0 12px; color: #d3ef9b; font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+		.auth-story h2 { max-width: 470px; margin: 0 0 14px; font: 700 42px/1.08 "Manrope", sans-serif; letter-spacing: 0; }
+		.auth-story-copy > p:last-of-type { max-width: 440px; margin: 0; color: rgba(255,255,255,.86); font-size: 14px; line-height: 1.7; }
+		.auth-benefits { display: flex; flex-wrap: wrap; gap: 8px; margin: 23px 0 0; padding: 0; list-style: none; }
+		.auth-benefits li { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; border: 1px solid rgba(255,255,255,.26); border-radius: 5px; background: rgba(19,46,32,.35); color: #fff; font-size: 10px; }
+		.auth-benefits svg { width: 13px; height: 13px; stroke: var(--lime); fill: none; stroke-width: 2; }
+		.auth-story-caption { margin: 0; color: rgba(255,255,255,.72); font-size: 10px; }
+		.auth-panel { display: flex; align-items: center; justify-content: center; min-width: 0; padding: 48px; background: #fff; }
+		.auth-card { width: min(100%, 390px); padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+		.auth-card h1 { margin: 0 0 8px; font: 700 25px/1.2 "Manrope", sans-serif; }
 		.auth-description, .auth-footnote { color: var(--muted); font-size: 12px; line-height: 1.6; }
+		.auth-description { margin-bottom: 0; }
+		.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 0 0 26px; padding: 4px; border: 1px solid var(--line); border-radius: 7px; background: #f5f7f2; }
+		.auth-tab { min-height: 36px; border: 0; border-radius: 4px; background: transparent; color: #707b72; font-size: 11px; font-weight: 700; cursor: pointer; }
+		.auth-tab[aria-selected="true"] { background: #fff; color: var(--green-dark); box-shadow: 0 1px 4px rgba(34,54,39,.1); }
 		.auth-card form { gap: 9px; margin-top: 23px; }
 		.auth-input { width: 100%; min-height: 43px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
 		.auth-card .submit-button { margin-top: 9px; }
 		.auth-switch { margin: 19px 0 0; color: var(--muted); font-size: 11px; }
 		.auth-switch button { padding: 0; border: 0; background: none; color: var(--green); font-size: inherit; font-weight: 700; cursor: pointer; }
-		.auth-footnote { margin: 20px 0 0; font-size: 10px; }
+		.auth-footnote { margin: 17px 0 0; font-size: 10px; }
 		.auth-error { padding: 10px; border-radius: 6px; background: #fff2ef; color: #9a3e2e; font-size: 11px; line-height: 1.5; }
+		.auth-note { display: flex; gap: 10px; margin-top: 18px; padding: 12px; border: 1px solid #e5ebe2; border-radius: 6px; background: #f8faf6; color: #536257; }
+		.auth-note svg { flex: 0 0 17px; width: 17px; height: 17px; margin-top: 1px; stroke: var(--green); fill: none; stroke-width: 1.8; }
+		.auth-note strong { display: block; margin-bottom: 4px; color: #34463a; font-size: 10px; }
+		.auth-note p { margin: 0; color: #718076; font-size: 10px; line-height: 1.5; }
+		.admin-view { padding: 24px; }
+		.admin-card { width: min(100%, 460px); padding: 32px; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: var(--shadow); }
+		.admin-card .brand { margin-bottom: 32px; padding: 0; }
+		.admin-card h1 { font: 700 25px/1.2 "Manrope", sans-serif; }
+		.admin-card p { color: var(--muted); font-size: 12px; line-height: 1.6; }
+		.admin-card .submit-button { margin-top: 20px; }
+		.chat-widget { position: fixed; z-index: 20; right: 22px; bottom: 22px; }
+		.chat-launcher { display: grid; place-items: center; width: 50px; height: 50px; border: 0; border-radius: 50%; background: var(--green); color: #fff; box-shadow: 0 8px 24px rgba(29,94,61,.26); cursor: pointer; }
+		.chat-launcher:hover { background: var(--green-dark); }
+		.chat-launcher svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+		.chat-panel { position: absolute; right: 0; bottom: 62px; display: grid; width: min(350px, calc(100vw - 28px)); height: 420px; grid-template-rows: auto 1fr auto; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 18px 50px rgba(22,42,28,.18); }
+		.chat-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+		.chat-header strong { display: block; font-size: 12px; }
+		.chat-header span { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+		.chat-close { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 5px; background: #fff; cursor: pointer; }
+		.chat-close svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+		.chat-messages { display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow-y: auto; }
+		.chat-message { max-width: 88%; margin: 0; padding: 10px 11px; border-radius: 7px; background: #f2f5ef; color: #45534a; font-size: 11px; line-height: 1.5; }
+		.chat-message.user { align-self: flex-end; background: var(--green); color: #fff; }
+		.chat-form { display: grid; grid-template-columns: 1fr 40px; gap: 8px; padding: 11px; border-top: 1px solid var(--line); }
+		.chat-form input { min-width: 0; min-height: 38px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 5px; font: inherit; font-size: 11px; }
+		.chat-form button { display: grid; place-items: center; border: 0; border-radius: 5px; background: var(--green); color: #fff; cursor: pointer; }
+		.chat-form button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 		.modal-backdrop { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; padding: 18px; background: rgba(25, 38, 29, .45); }
 		.modal-backdrop.open { display: grid; }
 		.modal { width: min(100%, 430px); padding: 25px; border-radius: 9px; background: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.2); animation: arrive .18s ease-out; }
@@ -172,6 +215,8 @@
 			.right-column { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 			.right-column .panel:first-child { grid-row: span 2; }
 			.right-column .panel:last-child { grid-column: 2; }
+			.auth-layout { grid-template-columns: minmax(0, 1fr) minmax(360px, .92fr); }
+			.auth-panel { padding: 36px; }
 		}
 		@media (max-width: 680px) {
 			.shell { display: block; padding-bottom: 68px; }
@@ -197,7 +242,19 @@
 			.right-column .panel:first-child { grid-row: auto; }
 			.right-column .panel:last-child { grid-column: auto; }
 			.panel { padding: 19px; }
-			.auth-card { padding: 25px; }
+			.auth-view { min-height: 100vh; padding: 12px; }
+			.auth-layout { min-height: 0; grid-template-columns: minmax(0, 1fr); border-radius: 9px; }
+			.auth-story { min-height: 300px; padding: 22px; }
+			.auth-story-copy { padding: 52px 0 24px; }
+			.auth-story h2 { max-width: 360px; font-size: 30px; }
+			.auth-story-copy > p:last-of-type { font-size: 12px; }
+			.auth-benefits { margin-top: 15px; }
+			.auth-benefits li { font-size: 9px; }
+			.auth-panel { padding: 25px 21px; }
+			.admin-view { padding: 14px; }
+			.admin-card { padding: 25px; }
+			.chat-widget { right: 14px; bottom: 76px; }
+			.chat-panel { bottom: 60px; height: min(420px, calc(100dvh - 100px)); }
 		}
 		@media (prefers-reduced-motion: reduce) {
 			*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -206,23 +263,57 @@
 </head>
 <body>
 	<section class="auth-view" id="authView" aria-labelledby="authHeading">
-		<div class="auth-card">
-			<a class="brand auth-brand" href="#" aria-label="Haven home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/><path d="M8 11h8"/></svg></span><span class="brand-name">haven</span></a>
-			<p class="eyebrow">Resident account</p>
-			<h1 id="authHeading">Sign in to your account</h1>
-			<p class="auth-description">Manage your home and make rent payments securely.</p>
-			<form id="authForm" class="payment-form">
-				<label class="field-label" for="authEmail">Email address</label>
-				<input class="amount-input auth-input" id="authEmail" type="email" autocomplete="email" required>
-				<label class="field-label" for="authPassword">Password</label>
-				<input class="amount-input auth-input" id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
-				<label class="field-label" for="authName" id="authNameLabel" hidden>Full name</label>
-				<input class="amount-input auth-input" id="authName" type="text" autocomplete="name" hidden>
-				<button class="submit-button" id="authSubmit" type="submit">Sign in</button>
-			</form>
-			<p class="auth-error" id="authError" role="alert" hidden></p>
-			<p class="auth-switch"><span id="authSwitchText">New to Haven?</span> <button type="button" id="authSwitch">Create an account</button></p>
-			<p class="auth-footnote">Your account is managed securely. Payment prompts are sent only after you sign in.</p>
+		<div class="auth-layout">
+			<aside class="auth-story" aria-label="About Haven resident payments">
+				<img class="auth-photo" src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1600&q=85" alt="Modern rental home with a landscaped courtyard" fetchpriority="high">
+				<a class="brand" href="#" aria-label="Haven home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/><path d="M8 11h8"/></svg></span><span class="brand-name">haven</span></a>
+				<div class="auth-story-copy">
+					<p class="auth-story-kicker">A calmer way to rent</p>
+					<h2>Home life, with fewer loose ends.</h2>
+					<p>Haven brings rent balances, secure M-Pesa payments, and payment history together in one simple resident portal.</p>
+					<ul class="auth-benefits" aria-label="Haven services">
+						<li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>Know your balance</li>
+						<li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>Pay with M-Pesa</li>
+						<li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7"/></svg>Track receipts</li>
+					</ul>
+				</div>
+				<p class="auth-story-caption">Resident payments, kept clear and secure.</p>
+			</aside>
+			<div class="auth-panel">
+				<div class="auth-card">
+					<p class="eyebrow" id="authAudience">Resident portal</p>
+					<div class="auth-tabs" role="tablist" aria-label="Choose account type">
+						<button class="auth-tab" id="residentModeButton" type="button" role="tab" aria-selected="true">Resident</button>
+						<button class="auth-tab" id="adminModeButton" type="button" role="tab" aria-selected="false">Administrator</button>
+					</div>
+					<h1 id="authHeading">Sign in to your account</h1>
+					<p class="auth-description" id="authDescription">Manage your home and make rent payments securely.</p>
+					<form id="authForm" class="payment-form">
+						<label class="field-label" for="authEmail">Email address</label>
+						<input class="amount-input auth-input" id="authEmail" type="email" autocomplete="email" required>
+						<label class="field-label" for="authPassword">Password</label>
+						<input class="amount-input auth-input" id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+						<label class="field-label" for="authName" id="authNameLabel" hidden>Full name</label>
+						<input class="amount-input auth-input" id="authName" type="text" autocomplete="name" hidden>
+						<button class="submit-button" id="authSubmit" type="submit">Sign in</button>
+					</form>
+					<p class="auth-error" id="authError" role="alert" hidden></p>
+					<p class="auth-switch" id="residentAuthSwitch"><span id="authSwitchText">New to Haven?</span> <button type="button" id="authSwitch">Create an account</button></p>
+					<div class="auth-note" id="adminProvisioningNote" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v5c0 5 3.4 8.4 8 10 4.6-1.6 8-5 8-10V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg><div><strong>Administrator accounts are owner-provisioned</strong><p>Ask your Haven owner to create and approve an admin account. Public admin registration is disabled.</p></div></div>
+					<div class="auth-note" aria-label="Payment destination"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v13H4zM4 10h16M8 15h3"/><path d="M7 4h10"/></svg><div><strong>Where does your payment go?</strong><p>Approved M-Pesa payments are routed to the property's registered Paybill or Till configured for Haven.</p></div></div>
+					<p class="auth-footnote" id="authFootnote">Payment prompts are sent only after you sign in. Never share your M-Pesa PIN.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+	<section class="admin-view" id="adminView" aria-labelledby="adminHeading" hidden>
+		<div class="admin-card">
+			<a class="brand" href="#" aria-label="Haven home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 11 9-7 9 7v9a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/><path d="M8 11h8"/></svg></span><span class="brand-name">haven</span></a>
+			<p class="eyebrow">Administrator portal</p>
+			<h1 id="adminHeading">Admin access verified</h1>
+			<p id="adminWelcome">You are signed in with an owner-provisioned Haven administrator account.</p>
+			<p>Resident management tools are not part of this portal yet. Keep account provisioning and role changes under the project owner's control.</p>
+			<button class="submit-button" id="adminSignOutButton" type="button">Sign out</button>
 		</div>
 	</section>
 	<div class="shell" id="residentDashboard" hidden>
@@ -313,24 +404,17 @@
 	</div>
 
 	<div class="toast" id="toast" role="status" aria-live="polite"></div>
+	<div class="chat-widget" id="chatWidget">
+		<section class="chat-panel" id="chatPanel" aria-labelledby="chatHeading" hidden>
+			<header class="chat-header"><div><strong id="chatHeading">Haven assistant</strong><span>Quick answers about your account</span></div><button class="chat-close" id="chatClose" type="button" aria-label="Close Haven assistant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+			<div class="chat-messages" id="chatMessages" aria-live="polite"><p class="chat-message">Hi. Ask me about rent balances, M-Pesa payments, receipts, or administrator access.</p></div>
+			<form class="chat-form" id="chatForm"><input id="chatInput" type="text" maxlength="240" placeholder="Ask about rent or payments" aria-label="Your question" required><button type="submit" aria-label="Send question"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 4 17 8-17 8 3-8-3-8Zm3 8h14"/></svg></button></form>
+		</section>
+		<button class="chat-launcher" id="chatLauncher" type="button" aria-label="Open Haven assistant" aria-expanded="false" aria-controls="chatPanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.6A2.5 2.5 0 0 1 4 13.5v-8Z"/><path d="M8 8h8m-8 4h5"/></svg></button>
+	</div>
 	<script>
 		window.havenSigningUp = false;
 		const authForm = document.getElementById("authForm");
-		const authSwitch = document.getElementById("authSwitch");
-		authSwitch.addEventListener("click", () => {
-			window.havenSigningUp = !window.havenSigningUp;
-			const signingUp = window.havenSigningUp;
-			document.getElementById("authName").hidden = !signingUp;
-			document.getElementById("authNameLabel").hidden = !signingUp;
-			document.getElementById("authName").required = signingUp;
-			document.getElementById("authPassword").autocomplete = signingUp ? "new-password" : "current-password";
-			document.getElementById("authHeading").textContent = signingUp ? "Create your account" : "Sign in to your account";
-			document.getElementById("authSubmit").textContent = signingUp ? "Create account" : "Sign in";
-			document.getElementById("authSwitchText").textContent = signingUp ? "Already have an account?" : "New to Haven?";
-			authSwitch.textContent = signingUp ? "Sign in" : "Create an account";
-			document.getElementById("authError").hidden = true;
-			document.dispatchEvent(new CustomEvent("haven:auth-mode-change", { detail: { signingUp } }));
-		});
 		authForm.addEventListener("submit", (event) => {
 			if (window.havenAppReady) return;
 			event.preventDefault();
