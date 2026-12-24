@@ -1,5 +1,7 @@
 # Haven Resident Payments
 
+[Open the live Haven app](https://online-payment-platform-o41g.vercel.app/)
+
 Resident login/dashboard with Supabase Auth, persisted payment history, and a server-side Safaricom Daraja STK Push endpoint. Daraja and Supabase credentials are never placed in browser code.
 
 ## Setup
