@@ -255,6 +255,7 @@
 			.admin-card { padding: 25px; }
 			.chat-widget { right: 14px; bottom: 76px; }
 			.chat-panel { bottom: 60px; height: min(420px, calc(100dvh - 100px)); }
+			.auth-view:not([hidden]) ~ .chat-widget, .admin-view:not([hidden]) ~ .chat-widget { bottom: 14px; }
 		}
 		@media (prefers-reduced-motion: reduce) {
 			*, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

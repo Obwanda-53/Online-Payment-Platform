@@ -346,14 +346,14 @@ const getChatReply = (question) => {
 	if (/admin|administrator|manager/.test(text)) {
 		return "Administrator access is provisioned by the Haven owner. Choose Administrator on the sign-in page and use an approved admin account.";
 	}
+	if (/receipt|history|transaction|status|paid|spent/.test(text)) {
+		return "Your confirmed payments appear under Recent activity. The resident portal shows your 20 most recent provider-confirmed payments.";
+	}
 	if (/balance|rent|due|amount/.test(text)) {
 		return "Your current balance appears after you sign in. If your property or balance is missing, ask your property manager to update your resident profile.";
 	}
 	if (/pay|mpesa|m-pesa|prompt|destination|where.*go/.test(text)) {
 		return "Enter the resident's own M-Pesa phone number to receive the STK prompt. Approved funds go to the property's configured Paybill or Till. Never share your PIN.";
-	}
-	if (/receipt|history|transaction|status/.test(text)) {
-		return "Confirmed payments appear in Recent activity with their M-Pesa receipt number. A payment is recorded only after the provider confirms it.";
 	}
 	if (/sign.?up|account|email|password/.test(text)) {
 		return "Residents can create an account from the Resident tab. Admin accounts are created separately by the Haven owner.";
