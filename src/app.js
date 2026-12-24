@@ -245,25 +245,29 @@ document.querySelectorAll(".nav a").forEach((link) => {
 	});
 });
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-if (supabaseUrl && supabaseAnonKey) {
-	supabase = createClient(supabaseUrl, supabaseAnonKey);
-	supabase.auth.onAuthStateChange((_event, session) => {
-		window.setTimeout(() => {
-			if (session?.user) void enterDashboard(session.user);
-			else {
-				dashboard.hidden = true;
-				authView.hidden = false;
-			}
-		}, 0);
-	});
-	const { data: { session }, error } = await supabase.auth.getSession();
-	if (error) showError(authError, `Could not restore your session: ${error.message}`);
-	else if (session?.user) await enterDashboard(session.user);
-} else {
-	authView.hidden = false;
-	dashboard.hidden = true;
+async function initializeSupabase() {
+	const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+	const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+	if (supabaseUrl && supabaseAnonKey) {
+		supabase = createClient(supabaseUrl, supabaseAnonKey);
+		supabase.auth.onAuthStateChange((_event, session) => {
+			window.setTimeout(() => {
+				if (session?.user) void enterDashboard(session.user);
+				else {
+					dashboard.hidden = true;
+					authView.hidden = false;
+				}
+			}, 0);
+		});
+		const { data: { session }, error } = await supabase.auth.getSession();
+		if (error) showError(authError, `Could not restore your session: ${error.message}`);
+		else if (session?.user) await enterDashboard(session.user);
+	} else {
+		authView.hidden = false;
+		dashboard.hidden = true;
+	}
+
+	window.havenAppReady = true;
 }
 
-window.havenAppReady = true;
+void initializeSupabase();
